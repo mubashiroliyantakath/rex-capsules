@@ -1,0 +1,62 @@
+/** Positions from Superlogical Rex `lt` layout: [id, x, y, rotationDeg] on the tabletop (XY, Z-up). */
+export const REX_LAYOUT = [
+  ['claude', -3.3, 1.6, -8],
+  ['grok', -1.9, 2.55, -20],
+  ['node', -1.65, 1.3, -12],
+  ['terminal', -0.15, 1.95, -24],
+  ['docker', 0.75, 0.4, -30],
+  ['terraform', 1.95, 0.8, -9],
+  ['vercel', 1.4, 2.2, -4],
+  ['zig', 2.9, 2.45, -27],
+  ['github', 3.25, 1.1, -21],
+  ['gitlab', 2.3, -0.75, -14],
+  ['kube', 3.85, -0.5, -17],
+  ['codex', 1.25, -2.1, -10],
+  ['neovim', 4.3, 2, -12],
+];
+
+/** Brand colors + titles (from Rex marketing bundle metadata). */
+export const INTEGRATIONS = {
+  terminal: { title: 'Shell', background: '#2B2D31', foreground: '#7EE787' },
+  inspector: { title: 'Inspector', background: '#366FFF', foreground: '#FFFFFF' },
+  codex: { title: 'Codex', background: '#F8F8F8', foreground: '#000000' },
+  gitchanges: { title: 'Git Changes', background: '#3FB950', foreground: '#FFFFFF' },
+  claude: { title: 'Claude Code', background: '#E6683D', foreground: '#FFFFFF' },
+  btop: { title: 'btop', background: '#3D0501', foreground: '#FF6251' },
+  'poolside-icon': { title: 'Poolside', background: '#4137FF', foreground: '#FFFFFF' },
+  helix: { title: 'Helix', background: '#2C1376', foreground: '#D4E3FE' },
+  neovim: { title: 'Neovim', background: '#00A3D7', foreground: '#FFFFFF' },
+  opencode: { title: 'OpenCode', background: '#333333', foreground: '#F9F9F9' },
+  gemini: { title: 'Gemini', background: '#F9F9F9', foreground: '#598CFE' },
+  grok: { title: 'Grok', background: '#000000', foreground: '#FFFFFF' },
+  vercel: { title: 'Vercel', background: '#111111', foreground: '#FFFFFF' },
+  docker: { title: 'Docker', background: '#1D63ED', foreground: '#FFFFFF' },
+  terraform: { title: 'Terraform', background: '#844FBA', foreground: '#FFFFFF' },
+  node: { title: 'Node', background: '#339933', foreground: '#FFFFFF' },
+  zig: { title: 'Zig', background: '#F7A41D', foreground: '#000000' },
+  github: { title: 'GitHub', background: '#24292F', foreground: '#FFFFFF' },
+  gitlab: { title: 'GitLab', background: '#FC6D26', foreground: '#FFFFFF' },
+  kube: { title: 'Kubernetes', background: '#326CE5', foreground: '#FFFFFF' },
+};
+
+/** Rex `ft` defaults — match marketing bundle. */
+export const TUNE = {
+  bloom: 0.9,
+  bloomRadius: 0.7,
+  bloomThreshold: 1,
+  bloomSmoothing: 0.2,
+  environment: 1,
+  shadow: 0.75,
+  shadowRadius: 20,
+  exposure: 1,
+  vignette: 0.35,
+  grain: 0.02,
+  inside: 0.35,
+  contact: 0.55,
+  glow: 0.25,
+  wash: 0.5,
+  dispersion: 0.04,
+  blur: 0,
+  iridescence: 1,
+  rimBlur: 5,
+};

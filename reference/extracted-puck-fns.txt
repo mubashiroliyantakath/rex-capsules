@@ -1,0 +1,15 @@
+Ct:
+
+function Ct(){let e=new r(Z*.38,12,4,0,Math.PI*2,0,Math.PI/2);return e.rotateX(Math.PI/2),e.scale(1,1,.45),e}
+
+Tt:
+
+async function Tt(e,t,n){let r=Math.round(.5/Z*8),i=document.createElement(`canvas`);i.width=t*8,i.height=n*8;let a=i.getContext(`2d`,{willReadFrequently:!0}),o=await wt(e.svg);a.drawImage(o,Math.floor((t*8-r)/2),Math.floor((n*8-r)/2),r,r);let{data:s}=a.getImageData(0,0,i.width,i.height),c=new Float32Array(t*n);for(let e=0;e<n;e++)for(let n=0;n<t;n++){let r=0;for(let t=0;t<8;t++)for(let a=0;a<8;a++)r+=s[((e*8+t)*i.width+n*8+a)*4+3];let a=_.clamp((r/16320-.3)/.45,0,1);c[e*t+n]=a*a*(3-2*a)}return c}
+
+Ot:
+
+function Ot(e,t){let n=Y,r=1600,i=document.createElement(`canvas`);i.width=Math.round(n*r),i.height=128;let a=i.getContext(`2d`),o=_t(e.background)>.5;a.fillStyle=o?`#111`:`#eee`,a.font=`500 ${.034*r}px Inter, "SF Pro Text", system-ui, sans-serif`,a.letterSpacing=`${.034*.25*r}px`,a.textBaseline=`middle`,a.textAlign=`left`,a.fillText(e.title.toUpperCase(),.22*r,i.height/2),a.textAlign=`right`,a.fillText(String(t+1).padStart(2,`0`),(n-.22)*r,i.height/2);let s=new de(i);s.colorSpace=u,s.anisotropy=8;let c=new v({map:s,transparent:!0,depthWrite:!1,color:o?16777215:10066329}),l=new k(new m(n,.08),c);return l.position.set(0,-.28,.3805),l}
+
+At:
+
+async function At(e,t,n,r){let o=Y-2*X,s=1-2*X,c=.035,l=Math.floor((o-2*c)/Z),u=Math.floor((s-2*c)/Z),d=new w,f=kt(),p=await Promise.all(f.map(e=>Tt(et[e.id],l,u)));return f.forEach((o,s)=>{let c=et[o.id],f=new w;f.name=o.id,f.position.set(o.x,o.y,o.lift),f.quaternion.copy(o.turn);let m=new k(e,Et(c,r));m.castShadow=!0,m.userData.capsule=f,m.layers.set(Q),f.add(m);let h=new k(t,new a({color:pt(c.background),roughness:.55,envMapIntensity:r.inside}));h.position.z=it,f.add(h);let g=n.clone();g.setAttribute(`lit`,new ae(p[s],1));let _=new ee(g,Dt(c,r.inside),l*u),v=new i,y=-32*Z/2,b=(u-1)*Z/2;for(let e=0;e<u;e++)for(let t=0;t<l;t++)_.setMatrixAt(e*l+t,v.makeTranslation(y+t*Z,b-e*Z,.046));f.add(_);let x=Ot(c,s);x.layers.set(Q),f.add(x),d.add(f)}),d}

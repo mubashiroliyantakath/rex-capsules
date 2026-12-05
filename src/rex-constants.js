@@ -1,0 +1,20 @@
+/** Rex `DqsoFrtL2.js` tuning constants. */
+export const REX = {
+  Y: 1.3,
+  nt: 0.3,
+  rt: 0.38,
+  X: 0.14,
+  it: 0.03,
+  at: 0.016,
+  Z: 0.028,
+  glow: 0.25,
+  wash: 0.5,
+  dispersion: 0.04,
+  blur: 0,
+  inside: 0.35,
+  contact: 0.55,
+  rimBlur: 5,
+  iridescence: 1,
+  ledGlow: 14,
+  bloomLayer: 1,
+};
