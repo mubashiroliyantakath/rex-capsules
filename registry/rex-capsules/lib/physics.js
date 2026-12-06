@@ -68,9 +68,22 @@ export async function createPhysics(meshes, bounds) {
     }
   };
 
+  /** @type {number[]} */
   let wallHandles = [];
+  let alive = true;
+  let busy = false;
+  let pendingBounds = null;
+  let pendingDispose = false;
+
   function setBounds(b) {
-    for (const h of wallHandles) world.removeCollider(h, true);
+    if (!alive || pendingDispose) return;
+    if (busy) {
+      pendingBounds = b;
+      return;
+    }
+    for (const handle of wallHandles) {
+      world.removeCollider(handle, true);
+    }
     const cx = (b.minX + b.maxX) / 2;
     const cy = (b.minY + b.maxY) / 2;
     const hx = (b.maxX - b.minX) / 2;
@@ -80,7 +93,7 @@ export async function createPhysics(meshes, bounds) {
       RAPIER.ColliderDesc.cuboid(2, hy + 4, 4).setTranslation(b.maxX + 2, cy, 4),
       RAPIER.ColliderDesc.cuboid(hx + 4, 2, 4).setTranslation(cx, b.minY - 2, 4),
       RAPIER.ColliderDesc.cuboid(hx + 4, 2, 4).setTranslation(cx, b.maxY + 2, 4),
-    ].map((desc) => world.createCollider(desc.setFriction(0.1).setRestitution(0.3)));
+    ].map((desc) => world.createCollider(desc.setFriction(0.1).setRestitution(0.3)).handle);
   }
   setBounds(bounds);
 
@@ -146,34 +159,79 @@ export async function createPhysics(meshes, bounds) {
     grabbed.applyImpulseAtPoint({ x: ix, y: iy, z: 0 }, point, true);
   }
 
+  function releaseWorld() {
+    if (!alive) return;
+    alive = false;
+    pendingBounds = null;
+    pendingDispose = false;
+    grabbed = null;
+    wallHandles = [];
+    colliderToBody.clear();
+    try {
+      eventQueue.drainCollisionEvents(() => {});
+    } catch {
+      /* already torn down */
+    }
+    try {
+      eventQueue.free();
+    } catch {
+      /* already freed */
+    }
+    try {
+      world.free();
+    } catch {
+      /* already freed / still borrowed — avoid crashing the page */
+    }
+  }
+
   return {
     step(delta) {
-      accum = Math.min(accum + delta, TIMESTEP * MAX_SUBSTEPS);
-      while (accum >= TIMESTEP) {
-        applyGrabSpring();
-        world.step(eventQueue);
-        eventQueue.drainCollisionEvents((h1, h2, started) => {
-          if (!started) return;
-          const a = colliderToBody.get(h1);
-          const b = colliderToBody.get(h2);
-          if (a && b) [a, b].forEach(wake);
-        });
-        accum -= TIMESTEP;
-      }
+      if (!alive || pendingDispose) return false;
+      busy = true;
+      try {
+        accum = Math.min(accum + delta, TIMESTEP * MAX_SUBSTEPS);
+        while (accum >= TIMESTEP) {
+          applyGrabSpring();
+          world.step(eventQueue);
+          /** @type {typeof bodies} */
+          const toWake = [];
+          eventQueue.drainCollisionEvents((h1, h2, started) => {
+            if (!started) return;
+            const a = colliderToBody.get(h1);
+            const b = colliderToBody.get(h2);
+            if (a) toWake.push(a);
+            if (b) toWake.push(b);
+          });
+          for (const body of toWake) wake(body);
+          accum -= TIMESTEP;
+        }
 
-      const holding = grabbed !== null;
-      let active = holding;
-      bodies.forEach((body, i) => {
-        if (body.bodyType() === RAPIER.RigidBodyType.Fixed || body.isSleeping()) return;
-        active = true;
-        const tr = body.translation();
-        const rot = body.rotation();
-        meshes[i].position.set(tr.x, tr.y, tr.z);
-        meshes[i].quaternion.set(rot.x, rot.y, rot.z, rot.w);
-      });
-      return active;
+        const holding = grabbed !== null;
+        let active = holding;
+        bodies.forEach((body, i) => {
+          if (body.bodyType() === RAPIER.RigidBodyType.Fixed || body.isSleeping()) return;
+          active = true;
+          const tr = body.translation();
+          const rot = body.rotation();
+          meshes[i].position.set(tr.x, tr.y, tr.z);
+          meshes[i].quaternion.set(rot.x, rot.y, rot.z, rot.w);
+        });
+        return active;
+      } finally {
+        busy = false;
+        if (pendingDispose) {
+          releaseWorld();
+          return false;
+        }
+        if (pendingBounds && alive) {
+          const next = pendingBounds;
+          pendingBounds = null;
+          setBounds(next);
+        }
+      }
     },
     grab(mesh, worldPoint) {
+      if (!alive || pendingDispose) return;
       const i = meshes.indexOf(mesh);
       if (i < 0) return;
       grabbed = bodies[i];
@@ -187,18 +245,24 @@ export async function createPhysics(meshes, bounds) {
       grabbed.wakeUp();
     },
     drag(worldPoint) {
+      if (!alive || pendingDispose) return;
       Object.assign(target, { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z });
       grabbed?.wakeUp();
     },
     release() {
+      if (!alive) return;
       grabbed?.setAngularDamping(1.2);
       grabbed = null;
     },
-    holding: () => grabbed !== null,
+    holding: () => alive && !pendingDispose && grabbed !== null,
     setBounds,
     dispose() {
-      eventQueue.free();
-      world.free();
+      if (!alive) return;
+      if (busy) {
+        pendingDispose = true;
+        return;
+      }
+      releaseWorld();
     },
   };
 }

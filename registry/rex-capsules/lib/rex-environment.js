@@ -19,10 +19,11 @@ export const rexEnvironmentFloorTint = rexBackgroundTint;
 
 /**
  * Rex `Mt` — rectangular area lights + floor card baked to PMREM.
+ * Sync on purpose: `compileAsync` polls after dispose and throws `program.isReady`.
  * @param {THREE.WebGLRenderer} renderer
  * @param {THREE.Color} floorColor — `bt` from scene bg.
  */
-export async function createRexEnvironment(renderer, floorColor) {
+export function createRexEnvironment(renderer, floorColor) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0.004, 0.004, 0.004);
 
@@ -59,9 +60,6 @@ export async function createRexEnvironment(renderer, floorColor) {
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.position.z = -0.2;
   scene.add(floor);
-
-  const probe = new THREE.PerspectiveCamera();
-  await renderer.compileAsync(scene, probe);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const baked = pmrem.fromScene(scene, 0, 0.05, 100);

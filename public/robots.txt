@@ -1,0 +1,36 @@
+# https://rex-capsules.vercel.app/robots.txt
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /r/
+Allow: /og.jpg
+
+Sitemap: https://rex-capsules.vercel.app/sitemap.xml
+
+# Common AI crawlers — allow indexing of public docs and registry
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /

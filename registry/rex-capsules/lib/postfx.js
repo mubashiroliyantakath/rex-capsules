@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import { RexFilmEffect } from './film-effect.js';
-import { setTransmissionBuffer } from './glass-registry.js';
-import { TUNE } from './integrations.js';
+import { DEFAULT_TUNE } from './tune.js';
 import { REX } from './rex-constants.js';
 
 const COMPOSER_MSAA = 4;
@@ -22,8 +21,8 @@ function createTransmissionTarget(width, height) {
   return target;
 }
 
-/** Rex `jt` — precompile scene + post fullscreen materials. */
-async function warmupShaderPrograms(renderer, scene, camera, composer, bloom) {
+/** Rex `jt` — precompile scene + post fullscreen materials (sync; avoids compileAsync dispose races). */
+function warmupShaderPrograms(renderer, scene, camera, composer, bloom) {
   const quad = new THREE.PlaneGeometry(2, 2);
   quad.deleteAttribute('normal');
   const mips = bloom.mipmapBlurPass;
@@ -34,16 +33,14 @@ async function warmupShaderPrograms(renderer, scene, camera, composer, bloom) {
     mips?.upsamplingMaterial,
   ].filter(Boolean);
 
-  const compileScene = renderer.compileAsync(scene, camera);
+  renderer.compile(scene, camera);
   if (materials.length) {
     const scratch = new THREE.Scene();
     const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     for (const material of new Set(materials)) {
       scratch.add(new THREE.Mesh(quad, material));
     }
-    await Promise.all([compileScene, renderer.compileAsync(scratch, ortho)]);
-  } else {
-    await compileScene;
+    renderer.compile(scratch, ortho);
   }
   quad.dispose();
 }
@@ -56,8 +53,25 @@ function transmissionSize(renderer, width, height) {
   };
 }
 
-/** Rex `Ft` — transmission `de` + composer MSAA + `Ue` + `Pt`. */
-export function createPostPipeline(renderer, scene, camera, width, height) {
+/**
+ * Rex `Ft` — transmission `de` + composer MSAA + `Ue` + `Pt`.
+ * @param {import('three').WebGLRenderer} renderer
+ * @param {import('three').Scene} scene
+ * @param {import('three').Camera} camera
+ * @param {number} width
+ * @param {number} height
+ * @param {typeof DEFAULT_TUNE} [tune]
+ * @param {{ setTransmissionBuffer: (t: unknown) => void }} [glassRegistry]
+ */
+export function createPostPipeline(
+  renderer,
+  scene,
+  camera,
+  width,
+  height,
+  tune = DEFAULT_TUNE,
+  glassRegistry,
+) {
   const initial = transmissionSize(renderer, width, height);
   let transmissionTarget = createTransmissionTarget(initial.width, initial.height);
 
@@ -68,14 +82,14 @@ export function createPostPipeline(renderer, scene, camera, width, height) {
   composer.addPass(new RenderPass(scene, camera));
 
   const bloom = new BloomEffect({
-    intensity: TUNE.bloom,
-    luminanceThreshold: TUNE.bloomThreshold,
-    luminanceSmoothing: TUNE.bloomSmoothing,
+    intensity: tune.bloom,
+    luminanceThreshold: tune.bloomThreshold,
+    luminanceSmoothing: tune.bloomSmoothing,
     mipmapBlur: true,
-    radius: TUNE.bloomRadius,
+    radius: tune.bloomRadius,
     levels: 8,
   });
-  const film = new RexFilmEffect();
+  const film = new RexFilmEffect(tune);
   composer.addPass(new EffectPass(camera, bloom, film));
 
   function renderTransmissionBuffer() {
@@ -86,7 +100,7 @@ export function createPostPipeline(renderer, scene, camera, width, height) {
     renderer.render(scene, camera);
     camera.layers.enable(REX.bloomLayer);
     renderer.setRenderTarget(prevTarget);
-    setTransmissionBuffer(transmissionTarget.texture);
+    glassRegistry?.setTransmissionBuffer(transmissionTarget.texture);
   }
 
   function setSize(w, h) {
@@ -104,11 +118,15 @@ export function createPostPipeline(renderer, scene, camera, width, height) {
     composer.render();
   }
 
-  async function warmup() {
+  function warmup(shouldAbort) {
+    if (shouldAbort?.()) return;
     const dpr = renderer.getPixelRatio();
     film.setGrainSize(dpr);
-    await warmupShaderPrograms(renderer, scene, camera, composer, bloom);
-    for (let i = 0; i < 3; i++) render();
+    warmupShaderPrograms(renderer, scene, camera, composer, bloom);
+    for (let i = 0; i < 3; i++) {
+      if (shouldAbort?.()) return;
+      render();
+    }
   }
 
   film.setGrainSize(renderer.getPixelRatio());

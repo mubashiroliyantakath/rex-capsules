@@ -1,18 +1,20 @@
 import * as THREE from 'three';
 import { REX } from './rex-constants.js';
-import { REX_LAYOUT } from './integrations.js';
 
 /** Rex `Nt` — tabletop with analytic contact shadows from puck poses. */
-export function createTableMaterial(baseColor, shadowOpacity, contactStrength) {
-  const contacts = Array.from({ length: REX_LAYOUT.length }, () => new THREE.Vector4(0, 0, 0, 10));
+export function createTableMaterial(baseColor, shadowOpacity, contactStrength, count) {
+  const n = Math.max(1, count);
+  const contacts = Array.from({ length: n }, () => new THREE.Vector4(0, 0, 0, 10));
+  // Key light is ~0; emit the paper color so tableColor is visible, then dim under pucks.
+  const paper = baseColor.isColor ? baseColor.clone() : new THREE.Color(baseColor);
   const mat = new THREE.MeshLambertMaterial({
-    color: baseColor,
+    color: paper,
+    emissive: paper,
+    emissiveIntensity: 1,
     opacity: shadowOpacity,
     transparent: false,
-    envMapIntensity: 0,
   });
 
-  const n = REX_LAYOUT.length;
   const halfW = REX.Y / 2;
   const halfH = 0.5;
   const corner = REX.nt;

@@ -1,35 +1,57 @@
-# Rex-style “Deep process integration” capsules
+# Capsules
 
-High-fidelity fan reproduction of [Superlogical Rex](https://www.superlogical.com/rex), reverse-engineered from `DqsoFrtL2.js` + `CiRjtJTD.js`.
+Unofficial fan project: a shadcn registry + demo for interactive glass LED capsules (React).
 
-## Ported from Rex
+**Live:** [rex-capsules.vercel.app](https://rex-capsules.vercel.app) · **Source:** [github.com/mubashiroliyantakath/rex-capsules](https://github.com/mubashiroliyantakath/rex-capsules) · **Agents:** [llms.txt](https://rex-capsules.vercel.app/llms.txt)
 
-| Rex module | Local file |
-|------------|------------|
-| `xt` / `St` capsule mesh | `src/capsule-geometry.js` |
-| `Tt` SVG → LED lit grid | `src/led-matrix.js` + `public/glyphs/*.svg` |
-| `Et` iridescent glass shaders | `src/glass-material.js` |
-| `Dt` instanced LED dots | `src/led-dots-material.js` |
-| `Nt` contact shadows | `src/table-material.js` |
-| `kt` spawn tilt / stack lift | `src/layout.js` |
-| `CiRjtJTD` Rapier grab | `src/physics.js` |
-| `Mt` area-light PMREM | `src/rex-environment.js` |
-| `Et` / `Qe` transmission glass | `src/mesh-transmission-material.js` + `src/glass-material.js` |
-| `Pt` AgX + grain grade | `src/film-effect.js` + `src/postfx.js` |
-| `Ue` mipmap bloom | `postprocessing` `BloomEffect` in `src/postfx.js` |
-| `lt` layout, `et` brands | `src/integrations.js` |
+**Not affiliated with [Superlogical](https://www.superlogical.com) or [Rex](https://www.superlogical.com/rex).** The visual idea is heavily inspired by the capsules section on the Rex marketing site. This repo is an independent recreation so you can install similar blocks into your own apps with custom glyphs and brands.
 
-## Run
+## Develop
 
 ```bash
 npm install
 npm run dev
 ```
 
-WebGL2 required. Static fallback: `/reference/capsules.webp`.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Registry payloads are served from `/r`.
 
-## Remaining differences
+```bash
+npm run registry:build   # writes public/r/*.json
+```
 
-Multisampled forward+ / exact `postprocessing` effect merge order may still differ slightly from the minified Rex bundle. Transmission material is vendored from drei’s `MeshTransmissionMaterial` with Rex `Et` shader patches.
+## Install into another app
 
-Tune in `src/integrations.js` (`TUNE`) and `src/rex-constants.js`.
+In the consumer `components.json`:
+
+```json
+{
+  "registries": {
+    "@capsules": "https://rex-capsules.vercel.app/r/{name}.json"
+  }
+}
+```
+
+Then:
+
+```bash
+npx shadcn@latest add @capsules/capsules
+```
+
+## Component API
+
+```tsx
+import { Capsules, layoutCapsules } from "@/components/rex-capsules"
+import "@/components/rex-capsules/capsules.css"
+
+<Capsules blocks={blocks} tableColor="#191b17" interactive>
+  <Capsules.Overlay>
+    <h2>Optional overlay</h2>
+  </Capsules.Overlay>
+</Capsules>
+```
+
+`tableColor` retints the floor, scene backdrop, env bake, and loading paper (default `#191b17`).
+
+Source of truth: [`registry/rex-capsules`](registry/rex-capsules). Built item: [`public/r/capsules.json`](public/r/capsules.json).
+
+WebGL2 required. No static image fallback.

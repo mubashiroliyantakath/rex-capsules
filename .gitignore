@@ -1,2 +1,85 @@
-node_modules/**
+# Dependencies
+node_modules/
+.pnpm-store/
+.yarn/
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
 
+# Build / Vite
+dist/
+dist-ssr/
+build/
+.vite/
+.turbo/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-debug.log*
+lerna-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Test / coverage
+coverage/
+.nyc_output/
+*.lcov
+.vitest/
+playwright-report/
+test-results/
+blob-report/
+
+# Editor / IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Vercel / local deploy
+.vercel/
+
+# Local agent / Cursor skill caches
+.taste-skill/
+.cursor/
+.claude/
+.agent/
+
+# Optional package manager lock noise (keep package-lock.json tracked)
+*.tgz
+
+# Misc
+*.local
+.cache/
+tmp/
+temp/
+.temp/
+.eslintcache
+.stylelintcache
+.parcel-cache/

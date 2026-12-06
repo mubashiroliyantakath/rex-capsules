@@ -1,6 +1,6 @@
 import { Uniform } from 'three';
 import { BlendFunction, Effect } from 'postprocessing';
-import { TUNE } from './integrations.js';
+import { DEFAULT_TUNE } from './tune.js';
 
 /** Rex `Pt` — AgX + vignette + film grain (`filmNoise`). */
 const fragmentShader = /* glsl */ `
@@ -74,13 +74,15 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 `;
 
 export class RexFilmEffect extends Effect {
-  constructor() {
+  /** @param {Partial<typeof DEFAULT_TUNE>} [tune] */
+  constructor(tune = {}) {
+    const t = { ...DEFAULT_TUNE, ...tune };
     super('RexFilmEffect', fragmentShader, {
       blendFunction: BlendFunction.SRC,
       uniforms: new Map([
-        ['exposure', new Uniform(TUNE.exposure)],
-        ['vignette', new Uniform(TUNE.vignette)],
-        ['grain', new Uniform(TUNE.grain)],
+        ['exposure', new Uniform(t.exposure)],
+        ['vignette', new Uniform(t.vignette)],
+        ['grain', new Uniform(t.grain)],
         ['grainSize', new Uniform(1)],
         ['seed', new Uniform(0)],
       ]),

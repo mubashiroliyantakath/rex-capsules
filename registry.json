@@ -1,0 +1,109 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "capsules",
+  "homepage": "https://rex-capsules.vercel.app",
+  "items": [
+    {
+      "name": "capsules",
+      "type": "registry:ui",
+      "title": "Capsules",
+      "description": "Interactive glass LED capsules with Rapier physics. Unofficial fan recreation inspired by Superlogical Rex marketing — not affiliated. Pass custom glyphs, colors, layout, optional face labels, and an optional React overlay.",
+      "dependencies": [
+        "three",
+        "postprocessing",
+        "@dimforge/rapier3d-compat"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/rex-capsules/capsules.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/rex-capsules/capsules.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/rex-capsules/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/rex-capsules/types.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/rex-capsules/layout.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/rex-capsules/lib/create-capsule-scene.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/capsule.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/capsule-geometry.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/color-utils.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/film-effect.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/glass-material.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/glass-registry.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/layout.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/led-dots-material.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/led-matrix.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/mesh-transmission-material.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/physics.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/postfx.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/rex-constants.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/rex-environment.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/table-material.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rex-capsules/lib/tune.js",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  ]
+}

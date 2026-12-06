@@ -1,0 +1,77 @@
+.rex-capsules {
+  --rex-ink: #ececea;
+  --rex-paper: #191b17;
+  --rex-inset: clamp(1.25rem, 3vw, 2.25rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 22px;
+  background: var(--rex-paper);
+  color: var(--rex-ink);
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.rex-capsules__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  visibility: hidden;
+}
+
+.rex-capsules--ready .rex-capsules__stage {
+  visibility: visible;
+}
+
+.rex-capsules__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rex-capsules__canvas.dragging {
+  cursor: grabbing;
+}
+
+.rex-capsules__overlay {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  max-width: calc(36rem + 2 * var(--rex-inset));
+  margin-top: auto;
+  padding: 0 var(--rex-inset) var(--rex-inset);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: color-mix(in oklab, var(--rex-ink) 58%, var(--rex-paper));
+  pointer-events: none;
+  text-wrap: pretty;
+}
+
+.rex-capsules__overlay h2,
+.rex-capsules__overlay .rex-capsules__title {
+  margin: 0;
+  display: inline;
+  font: inherit;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.02em;
+  color: var(--rex-ink);
+}
+
+.rex-capsules__overlay > p {
+  margin: 0;
+  display: inline;
+}
+
+.rex-capsules__overlay a,
+.rex-capsules__overlay button {
+  pointer-events: auto;
+}

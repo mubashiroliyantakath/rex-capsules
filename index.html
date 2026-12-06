@@ -3,55 +3,191 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deep process integration — capsules demo</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f100e" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <title>Capsules — Interactive glass LED blocks for React (shadcn)</title>
+    <meta
+      name="description"
+      content="Install interactive glass LED capsules into React via shadcn. Custom glyphs, colors, physics, optional overlays. Unofficial fan project inspired by Superlogical Rex — not affiliated."
+    />
+    <meta
+      name="keywords"
+      content="shadcn, React, Three.js, glass capsules, LED matrix, Rapier, component registry, WebGL, interactive UI"
+    />
+    <meta name="author" content="Mubashir Oliyantakath" />
+    <meta name="creator" content="Mubashir Oliyantakath" />
+    <meta name="publisher" content="rex-capsules" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="bingbot" content="index, follow" />
+    <link rel="canonical" href="https://rex-capsules.vercel.app/" />
+
+    <!-- AI / assistant discovery -->
+    <meta name="ai-content-declaration" content="human-authored product documentation and demo; visual style inspired by a third-party marketing site; not affiliated with Superlogical or Rex" />
+    <link rel="describedby" href="https://rex-capsules.vercel.app/llms.txt" type="text/plain" title="LLM context" />
+    <link rel="alternate" type="text/plain" href="https://rex-capsules.vercel.app/llms.txt" title="llms.txt" />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Capsules" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://rex-capsules.vercel.app/" />
+    <meta property="og:title" content="Capsules — Interactive glass LED blocks for React" />
+    <meta
+      property="og:description"
+      content="shadcn registry for physics-backed glass LED capsules. Custom brands, glyphs, table colors, and overlays. Unofficial — not affiliated with Superlogical Rex."
+    />
+    <meta property="og:image" content="https://rex-capsules.vercel.app/og.jpg" />
+    <meta property="og:image:secure_url" content="https://rex-capsules.vercel.app/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="Frosted glass LED capsule blocks on a dark tabletop" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Capsules — Interactive glass LED blocks for React" />
+    <meta
+      name="twitter:description"
+      content="Install via shadcn. Custom glyphs, Rapier physics, optional overlays. Unofficial fan project — not affiliated with Superlogical Rex."
+    />
+    <meta name="twitter:image" content="https://rex-capsules.vercel.app/og.jpg" />
+    <meta name="twitter:image:alt" content="Frosted glass LED capsule blocks on a dark tabletop" />
+
+    <!-- App / PWA hints -->
+    <meta name="application-name" content="Capsules" />
+    <meta name="apple-mobile-web-app-title" content="Capsules" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://rex-capsules.vercel.app/#website",
+            "url": "https://rex-capsules.vercel.app/",
+            "name": "Capsules",
+            "description": "shadcn registry and demo for interactive glass LED capsules in React.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://rex-capsules.vercel.app/#person" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://rex-capsules.vercel.app/#webpage",
+            "url": "https://rex-capsules.vercel.app/",
+            "name": "Capsules — Interactive glass LED blocks for React (shadcn)",
+            "isPartOf": { "@id": "https://rex-capsules.vercel.app/#website" },
+            "about": { "@id": "https://rex-capsules.vercel.app/#software" },
+            "description": "Install interactive glass LED capsules into React via shadcn. Custom glyphs, colors, physics, optional overlays.",
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://rex-capsules.vercel.app/og.jpg",
+              "width": 1280,
+              "height": 720
+            },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://rex-capsules.vercel.app/#software",
+            "name": "Capsules",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "Unofficial React / shadcn component: interactive glass LED capsules with Rapier physics. Inspired by Superlogical Rex marketing visuals — not affiliated.",
+            "url": "https://rex-capsules.vercel.app/",
+            "codeRepository": "https://github.com/mubashiroliyantakath/rex-capsules",
+            "installUrl": "https://rex-capsules.vercel.app/#install",
+            "softwareHelp": "https://rex-capsules.vercel.app/llms.txt",
+            "author": { "@id": "https://rex-capsules.vercel.app/#person" },
+            "image": "https://rex-capsules.vercel.app/og.jpg",
+            "keywords": [
+              "shadcn",
+              "React",
+              "Three.js",
+              "Rapier",
+              "WebGL",
+              "component registry"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://rex-capsules.vercel.app/#person",
+            "name": "Mubashir Oliyantakath",
+            "url": "https://github.com/mubashiroliyantakath"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://rex-capsules.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is this related to Superlogical Rex?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. This is an unofficial fan project. The look is heavily inspired by the capsules section on the Rex marketing site. It is not made by, endorsed by, or affiliated with Superlogical or Rex."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I install Capsules with shadcn?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Add a registries entry for @capsules pointing at https://rex-capsules.vercel.app/r/{name}.json, then run npx shadcn@latest add @capsules/capsules."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What are the requirements?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "WebGL2 is required. Dependencies include three, postprocessing, and @dimforge/rapier3d-compat. Use as a client component in Next.js."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <main class="page">
-      <section class="capsules-card" aria-labelledby="capsules-title">
-        <div class="capsules-live" id="capsules-stage">
-          <canvas id="capsules-canvas" aria-hidden="true"></canvas>
-        </div>
-        <picture class="capsules-shot">
-          <img
-            src="/reference/capsules.webp"
-            width="1600"
-            height="1000"
-            alt="Glass integration capsules with LED glyphs on a tabletop."
-            loading="eager"
-            decoding="async"
-            draggable="false"
-          />
-        </picture>
-        <div class="capsules-copy">
-          <h2 id="capsules-title">Deep process integration.</h2>
-          <p>
-            Open protocols so agents, scripts and other programs can talk to the
-            terminal directly. No more screen scraping and fragile heuristics—just
-            proper APIs.
-          </p>
-          <ul class="capsules-parts">
-            <li>
-              <span class="part-icon" aria-hidden="true"></span>
-              <h3>Native Program Status</h3>
-              <p>
-                Programs report when they're working, waiting on you, or done.
-                Status indicators show on tabs and in the session picker.
-              </p>
-            </li>
-            <li>
-              <span class="part-icon alt" aria-hidden="true"></span>
-              <h3>Automatic Program Restarts</h3>
-              <p>
-                Programs tell the runtime the exact command that brings them back.
-                After an update, crash or reboot, your sessions pick up where they left off.
-              </p>
-            </li>
-          </ul>
-          <p class="hint">Drag the capsules — Rapier physics with the same impulse grab as Rex.</p>
-        </div>
-      </section>
-    </main>
-    <script type="module" src="/src/main.js"></script>
+    <div id="root"></div>
+    <noscript>
+      <main style="max-width:40rem;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#ececea;background:#0f100e">
+        <h1>Capsules</h1>
+        <p>
+          Interactive glass LED capsules for React, installable via shadcn.
+          Unofficial fan project inspired by Superlogical Rex — not affiliated.
+        </p>
+        <p>
+          Install registry:
+          <code>https://rex-capsules.vercel.app/r/{name}.json</code>
+        </p>
+        <p>
+          <a href="https://rex-capsules.vercel.app/llms.txt">llms.txt</a>
+          ·
+          <a href="https://github.com/mubashiroliyantakath/rex-capsules">GitHub</a>
+          ·
+          <a href="https://rex-capsules.vercel.app/r/registry.json">registry.json</a>
+        </p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

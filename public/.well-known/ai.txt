@@ -1,0 +1,16 @@
+# ai.txt — machine-readable project brief for AI agents
+# https://rex-capsules.vercel.app/.well-known/ai.txt
+
+contact: https://github.com/mubashiroliyantakath/rex-capsules
+canonical: https://rex-capsules.vercel.app/
+llms: https://rex-capsules.vercel.app/llms.txt
+source: https://github.com/mubashiroliyantakath/rex-capsules
+registry: https://rex-capsules.vercel.app/r/registry.json
+
+affiliation: unofficial
+inspired-by: https://www.superlogical.com/rex
+not-affiliated-with: Superlogical, Rex
+
+summary: shadcn React registry component for interactive glass LED capsules with Three.js and Rapier physics.
+install: npx shadcn@latest add @capsules/capsules
+registry-map: @capsules -> https://rex-capsules.vercel.app/r/{name}.json

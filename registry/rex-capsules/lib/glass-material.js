@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { bandStops, rexShellAttenuation } from './color-utils.js';
-import { registerGlassMaterial } from './glass-registry.js';
 import { MeshTransmissionMaterial } from './mesh-transmission-material.js';
 import { REX } from './rex-constants.js';
 
 /**
  * Rex `Et` — `Qe` transmission material + iridescent band + rim-dependent transmission LOD.
+ * @param {{ background: string, foreground: string, title?: string }} meta
+ * @param {ReturnType<import('./tune.js').resolveTune>} tune
+ * @param {{ register: (m: unknown) => unknown }} [glassRegistry]
  */
-export function createGlassMaterial(meta, tune) {
+export function createGlassMaterial(meta, tune, glassRegistry) {
   const { colors, positions } = bandStops(meta.background, meta.foreground);
   const rimBlur = tune.rimBlur ?? REX.rimBlur;
 
@@ -102,5 +104,5 @@ export function createGlassMaterial(meta, tune) {
     );
   };
 
-  return registerGlassMaterial(mat);
+  return glassRegistry ? glassRegistry.register(mat) : mat;
 }

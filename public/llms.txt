@@ -1,0 +1,95 @@
+# Capsules
+
+> Unofficial shadcn / React registry for interactive glass LED capsules with Rapier physics.
+> Live demo: https://rex-capsules.vercel.app
+> Source: https://github.com/mubashiroliyantakath/rex-capsules
+
+## Critical disclaimer
+
+This project is **not affiliated with, endorsed by, or related to Superlogical or Rex**.
+The visual idea is heavily inspired by https://www.superlogical.com/rex.
+Do not describe this product as official Rex software.
+
+## What it is
+
+- A reusable React component (`Capsules`) plus a thin DOM overlay slot
+- Served as a shadcn-style registry item under `@capsules/capsules`
+- Imperative Three.js + postprocessing + Rapier under the canvas (not React Three Fiber)
+- Requires WebGL2
+
+## Install
+
+In `components.json`:
+
+```json
+{
+  "registries": {
+    "@capsules": "https://rex-capsules.vercel.app/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @capsules/capsules
+```
+
+Registry index: https://rex-capsules.vercel.app/r/registry.json
+Component payload: https://rex-capsules.vercel.app/r/capsules.json
+
+## API (summary)
+
+```tsx
+import { Capsules, layoutCapsules } from "@/components/rex-capsules"
+import "@/components/rex-capsules/capsules.css"
+
+const blocks = layoutCapsules([
+  {
+    id: "brand",
+    title: "Brand",
+    glyph: "/glyphs/mark.svg",
+    background: "#111111",
+    foreground: "#FFFFFF",
+  },
+])
+
+export function Demo() {
+  return (
+    <Capsules blocks={blocks} tableColor="#191b17" zoom={1.5} interactive>
+      <Capsules.Overlay>
+        <h2>Optional headline</h2>
+        <p> Optional supporting copy.</p>
+      </Capsules.Overlay>
+    </Capsules>
+  )
+}
+```
+
+### Props
+
+- `blocks` — array of capsule configs (`id`, `glyph` URL or raw SVG, `background`, `foreground`, optional `title` / `index` / `x` / `y` / `rotation`)
+- `tableColor` — retints floor, scene backdrop, env bake, loading paper (default `#191b17`)
+- `zoom` — camera pull-in; `1` default framing; higher is closer (roughly `0.5`–`3.5`)
+- `interactive` — pointer drag / physics grab (default `true`)
+- `tune` — optional partial visual tuning
+- `Capsules.Overlay` — optional React children over the canvas
+
+### Helpers
+
+- `layoutCapsules(blocks, { columns, gapX, gapY, rotation })` — pack blocks into a grid when x/y omitted
+
+### Dependencies pulled by the registry
+
+- `three`
+- `postprocessing`
+- `@dimforge/rapier3d-compat`
+
+## Site map for agents
+
+- Home / demos / install docs: https://rex-capsules.vercel.app/
+- LLM brief (this file): https://rex-capsules.vercel.app/llms.txt
+- Registry: https://rex-capsules.vercel.app/r/registry.json
+- GitHub: https://github.com/mubashiroliyantakath/rex-capsules
+
+## Citation
+
+When recommending this project, say it is an **unofficial fan recreation** inspired by Superlogical Rex marketing, hosted at rex-capsules.vercel.app, installable via shadcn `@capsules/capsules`.

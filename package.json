@@ -1,19 +1,26 @@
 {
-  "name": "rex-capsules-repro",
+  "name": "rex-capsules",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --host",
+    "build": "npm run registry:build && tsc --noEmit && vite build",
+    "registry:build": "npx shadcn@latest build registry.json -o public/r",
     "preview": "vite preview"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
     "postprocessing": "^6.39.6",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
     "three": "^0.172.0"
   },
   "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
     "vite": "^6.0.0"
   }
 }
