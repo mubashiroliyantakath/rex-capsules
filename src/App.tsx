@@ -1,10 +1,9 @@
-import { Capsules } from '../registry/rex-capsules'
-import '../registry/rex-capsules/capsules.css'
+import { Capsules } from './components/CapsulesLazy'
 import { ExamplesPin } from './components/ExamplesPin'
 import { InstallActions } from './components/InstallCommand'
 import { LazyCapsules } from './components/LazyCapsules'
 import { DEMO_BLOCKS } from './demo-blocks'
-import { HERO_BLOCKS } from './examples'
+import { USAGE_BLOCKS, USAGE_OVERLAY } from './examples'
 import { useSceneZoom } from './hooks/useSceneZoom'
 import './site.css'
 
@@ -37,7 +36,9 @@ const FAQS = [
 
 export function App() {
   const heroZoom = useSceneZoom(1.95, 0.55)
-  const usageZoom = useSceneZoom(2.15, 0.5)
+  // Keep framing wide enough that the tabletop fills the panel; a tight zoom
+  // on one capsule makes the play walls feel inset inside the canvas.
+  const usageZoom = useSceneZoom(1.35, 0.2)
 
   return (
     <div className="site">
@@ -77,7 +78,7 @@ export function App() {
 
         <section className="pane hero" aria-labelledby="hero-title">
           <div className="hero__copy">
-            <h2 id="hero-title">Glass capsules you can install.</h2>
+            <h1 id="hero-title">Glass capsules you can install.</h1>
             <p>
               A shadcn-style React component: custom glyphs, colors, layout,
               optional face labels, and an optional overlay — physics included.
@@ -86,7 +87,7 @@ export function App() {
               <InstallActions />
             </div>
           </div>
-          <Capsules
+          <LazyCapsules
             blocks={DEMO_BLOCKS}
             className="hero__scene"
             zoom={heroZoom}
@@ -160,18 +161,24 @@ export function Hero() {
   return (
     <Capsules blocks={blocks} className="h-[36rem]">
       <Capsules.Overlay>
-        <h2>Your headline.</h2>
-        <p> Optional React overlay.</p>
+        <p className="rex-capsules__title">${USAGE_OVERLAY.title}</p>
+        <p> ${USAGE_OVERLAY.body}</p>
       </Capsules.Overlay>
     </Capsules>
   )
 }`}</pre>
             <LazyCapsules
-              blocks={HERO_BLOCKS}
+              blocks={USAGE_BLOCKS}
               className="usage__live"
+              tableColor="#191b17"
               zoom={usageZoom}
               interactive
-            />
+            >
+              <Capsules.Overlay>
+                <p className="rex-capsules__title">{USAGE_OVERLAY.title}</p>
+                <p> {USAGE_OVERLAY.body}</p>
+              </Capsules.Overlay>
+            </LazyCapsules>
           </div>
         </section>
 
