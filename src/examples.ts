@@ -1,4 +1,5 @@
-import { layoutCapsules, type CapsuleBlock } from '../registry/rex-capsules'
+import { layoutCapsules } from '../registry/rex-capsules/layout'
+import type { CapsuleBlock } from '../registry/rex-capsules/types'
 import { DEMO_BLOCKS } from './demo-blocks'
 
 export type ExampleDef = {
@@ -123,12 +124,21 @@ const yourBrand: CapsuleBlock[] = [
   },
 ]
 
-export const HERO_BLOCKS: CapsuleBlock[] = quiet.slice(0, 3).map((b, i) => ({
-  ...b,
-  x: [-1.1, 0.15, 1.25][i],
-  y: [0.55, 1.05, 0.15][i],
-  rotation: [-10, -18, -4][i],
-}))
+/** Shared by the Usage section code sample and live preview. */
+export const USAGE_BLOCKS: CapsuleBlock[] = layoutCapsules([
+  {
+    id: 'claude',
+    title: 'Claude Code',
+    glyph: '/glyphs/claude.svg',
+    background: '#E6683D',
+    foreground: '#FFFFFF',
+  },
+])
+
+export const USAGE_OVERLAY = {
+  title: 'Your headline.',
+  body: 'Optional React overlay.',
+} as const
 
 export const EXAMPLES: ExampleDef[] = [
   {

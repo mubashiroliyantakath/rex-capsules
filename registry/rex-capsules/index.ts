@@ -6,4 +6,4 @@ export type {
   CapsulesProps,
 } from './types'
 export { DEFAULT_TABLE_COLOR } from './types'
-export { DEFAULT_TUNE, resolveTune } from './lib/tune.js'
+export { DEFAULT_TUNE, resolveTune } from './lib/tune'

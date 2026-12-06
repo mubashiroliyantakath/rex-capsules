@@ -8,10 +8,46 @@ const GRAB_SPRING = 26;
 const GRAB_DAMPER = 2400;
 
 /**
+ * Pure motion-preference tuning used by createPhysics / setReducedMotion.
+ * Exported for unit tests without loading Rapier.
+ * @param {boolean} reducedMotion
+ */
+export function reducedMotionTuning(reducedMotion) {
+  const on = Boolean(reducedMotion);
+  return {
+    grabSpring: on ? GRAB_SPRING * 0.35 : GRAB_SPRING,
+    grabDamper: on ? GRAB_DAMPER * 0.45 : GRAB_DAMPER,
+    linearDamp: on ? 2.4 : 0.6,
+    angularDamp: on ? 4 : 1.2,
+    grabAngularDamp: on ? 10 : 5,
+    restitution: on ? 0.05 : 0.2,
+  };
+}
+
+/**
  * @param {import('three').Object3D[]} meshes
  * @param {{ minX: number, maxX: number, minY: number, maxY: number }} bounds
+ * @param {{ reducedMotion?: boolean }} [options]
  */
-export async function createPhysics(meshes, bounds) {
+export async function createPhysics(meshes, bounds, options = {}) {
+  let grabSpring = GRAB_SPRING;
+  let grabDamper = GRAB_DAMPER;
+  let linearDamp = 0.6;
+  let angularDamp = 1.2;
+  let grabAngularDamp = 5;
+  let restitution = 0.2;
+
+  function assignTuning(reduced) {
+    const t = reducedMotionTuning(reduced);
+    grabSpring = t.grabSpring;
+    grabDamper = t.grabDamper;
+    linearDamp = t.linearDamp;
+    angularDamp = t.angularDamp;
+    grabAngularDamp = t.grabAngularDamp;
+    restitution = t.restitution;
+  }
+  assignTuning(options.reducedMotion);
+
   const RAPIER = await import('@dimforge/rapier3d-compat');
   await RAPIER.init();
 
@@ -30,6 +66,8 @@ export async function createPhysics(meshes, bounds) {
   );
 
   const colliderToBody = new Map();
+  /** @type {import('@dimforge/rapier3d-compat').Collider[]} */
+  const puckColliders = [];
   const bodies = meshes.map((mesh) => {
     const p = mesh.position;
     const q = mesh.quaternion;
@@ -37,8 +75,8 @@ export async function createPhysics(meshes, bounds) {
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(p.x, p.y, p.z)
         .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
-        .setLinearDamping(0.6)
-        .setAngularDamping(1.2)
+        .setLinearDamping(linearDamp)
+        .setAngularDamping(angularDamp)
         .setCcdEnabled(true),
     );
 
@@ -54,9 +92,10 @@ export async function createPhysics(meshes, bounds) {
           .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS)
           .setDensity(0.9)
           .setFriction(0.25)
-          .setRestitution(0.2),
+          .setRestitution(restitution),
         body,
       );
+      puckColliders.push(col);
       colliderToBody.set(col.handle, body);
     }
     return body;
@@ -134,7 +173,7 @@ export async function createPhysics(meshes, bounds) {
     const point = { x: t.x + worldOffset.x, y: t.y + worldOffset.y, z: com.z };
     const vel = grabbed.velocityAtPoint(point);
     const mass = grabbed.mass();
-    const k = GRAB_SPRING;
+    const k = grabSpring;
     const c = 2 * Math.sqrt(k * mass);
     const d = 1 / (TIMESTEP * (2 * mass * c + TIMESTEP * k * mass));
     const damp = TIMESTEP * k * mass * d;
@@ -150,7 +189,7 @@ export async function createPhysics(meshes, bounds) {
     const impulseY = -(vel.y + damp * (point.y - target.y));
     let ix = (m22 * impulseX - m12 * impulseY) / det;
     let iy = (m11 * impulseY - m12 * impulseX) / det;
-    const maxImp = mass * GRAB_DAMPER * TIMESTEP;
+    const maxImp = mass * grabDamper * TIMESTEP;
     const mag = Math.hypot(ix, iy);
     if (mag > maxImp) {
       ix *= maxImp / mag;
@@ -241,7 +280,7 @@ export async function createPhysics(meshes, bounds) {
       const conj = { x: -r.x, y: -r.y, z: -r.z, w: r.w };
       Object.assign(grabLocal, rotateVec(conj, { x: worldPoint.x - t.x, y: worldPoint.y - t.y, z: 0 }));
       Object.assign(target, { x: worldPoint.x, y: worldPoint.y, z: worldPoint.z });
-      grabbed.setAngularDamping(5);
+      grabbed.setAngularDamping(grabAngularDamp);
       grabbed.wakeUp();
     },
     drag(worldPoint) {
@@ -251,11 +290,27 @@ export async function createPhysics(meshes, bounds) {
     },
     release() {
       if (!alive) return;
-      grabbed?.setAngularDamping(1.2);
+      grabbed?.setAngularDamping(angularDamp);
       grabbed = null;
     },
     holding: () => alive && !pendingDispose && grabbed !== null,
     setBounds,
+    /**
+     * Update damping / restitution / grab spring for a live media-query change
+     * without remounting the scene.
+     * @param {boolean} reduced
+     */
+    setReducedMotion(reduced) {
+      if (!alive || pendingDispose) return;
+      assignTuning(reduced);
+      for (const body of bodies) {
+        body.setLinearDamping(linearDamp);
+        body.setAngularDamping(body === grabbed ? grabAngularDamp : angularDamp);
+      }
+      for (const col of puckColliders) {
+        col.setRestitution(restitution);
+      }
+    },
     dispose() {
       if (!alive) return;
       if (busy) {

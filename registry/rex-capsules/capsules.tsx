@@ -20,6 +20,7 @@ import {
 
 type CapsulesContextValue = {
   ready: boolean
+  failed: boolean
 }
 
 const CapsulesContext = createContext<CapsulesContextValue | null>(null)
@@ -59,6 +60,8 @@ function CapsulesRoot({
   tableColor = DEFAULT_TABLE_COLOR,
   zoom = 1,
   interactive = true,
+  reducedMotion,
+  poster,
   tune,
   className,
   style,
@@ -69,6 +72,7 @@ function CapsulesRoot({
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
   const key = useMemo(() => blocksKey(blocks), [blocks])
   const tuneKey = useMemo(() => JSON.stringify(tune ?? {}), [tune])
 
@@ -79,6 +83,7 @@ function CapsulesRoot({
 
     const ac = new AbortController()
     setReady(false)
+    setFailed(false)
 
     void createCapsuleScene({
       canvas,
@@ -87,16 +92,19 @@ function CapsulesRoot({
       tableColor,
       zoom,
       interactive,
+      reducedMotion,
       signal: ac.signal,
       tune: tune as Partial<CapsuleTune> | undefined,
       onReady: () => {
         if (ac.signal.aborted) return
         setReady(true)
+        setFailed(false)
         onReady?.()
       },
-      onError: (err) => {
+      onError: (err: unknown) => {
         if (ac.signal.aborted) return
         setReady(false)
+        setFailed(true)
         onError?.(err)
       },
     })
@@ -105,11 +113,10 @@ function CapsulesRoot({
     return () => {
       ac.abort()
     }
-    // Rebuild when block set, table, zoom, or tune identity changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, tuneKey, interactive, tableColor, zoom])
+    // Rebuild when block set, table, zoom, tune, or motion prefs change.
+  }, [key, tuneKey, interactive, tableColor, zoom, reducedMotion])
 
-  const ctx = useMemo(() => ({ ready }), [ready])
+  const ctx = useMemo(() => ({ ready, failed }), [ready, failed])
   const mergedStyle = useMemo(
     () => ({
       ...style,
@@ -119,20 +126,35 @@ function CapsulesRoot({
     [style, tableColor],
   )
 
+  const showPoster = failed && poster != null
+
   return (
     <CapsulesContext.Provider value={ctx}>
       <div
-        className={cn('rex-capsules', ready && 'rex-capsules--ready', className)}
+        className={cn(
+          'rex-capsules',
+          ready && 'rex-capsules--ready',
+          showPoster && 'rex-capsules--poster',
+          className,
+        )}
         style={mergedStyle}
         data-ready={ready ? '' : undefined}
+        data-failed={failed ? '' : undefined}
       >
-        <div ref={stageRef} className="rex-capsules__stage">
+        <div
+          ref={stageRef}
+          className="rex-capsules__stage"
+          aria-hidden={showPoster ? true : undefined}
+        >
           <canvas
             ref={canvasRef}
             className="rex-capsules__canvas"
-            aria-hidden="true"
+            aria-hidden={interactive && !showPoster ? undefined : 'true'}
           />
         </div>
+        {showPoster ? (
+          <div className="rex-capsules__poster">{poster}</div>
+        ) : null}
         {children}
       </div>
     </CapsulesContext.Provider>

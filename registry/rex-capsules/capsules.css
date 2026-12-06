@@ -28,6 +28,16 @@
   visibility: visible;
 }
 
+/* Failed / poster fallback: keep the stage inert and the poster filling the frame. */
+.rex-capsules--poster .rex-capsules__stage {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rex-capsules--poster .rex-capsules__poster {
+  visibility: visible;
+}
+
 .rex-capsules__canvas {
   width: 100%;
   height: 100%;
@@ -39,6 +49,33 @@
 
 .rex-capsules__canvas.dragging {
   cursor: grabbing;
+}
+
+.rex-capsules__canvas:focus {
+  outline: none;
+}
+
+.rex-capsules__canvas:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--rex-ink) 70%, transparent);
+  outline-offset: -3px;
+}
+
+.rex-capsules__poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--rex-paper);
+}
+
+.rex-capsules__poster > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .rex-capsules__overlay {

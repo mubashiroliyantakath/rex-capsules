@@ -25,6 +25,10 @@ const PUCK_CORNERS = [
   [0.46, 0.31],
   [-0.46, -0.31],
 ];
+const KEYBOARD_STEP = 0.22;
+const KEYBOARD_STEP_FAST = 0.55;
+const REDUCED_KEYBOARD_STEP = 0.12;
+const REDUCED_KEYBOARD_STEP_FAST = 0.28;
 
 /**
  * @param {{
@@ -35,6 +39,7 @@ const PUCK_CORNERS = [
  *   zoom?: number,
  *   tune?: Partial<import('./tune.js').DEFAULT_TUNE>,
  *   interactive?: boolean,
+ *   reducedMotion?: boolean,
  *   signal?: AbortSignal,
  *   onReady?: () => void,
  *   onError?: (err: unknown) => void,
@@ -59,6 +64,15 @@ export async function createCapsuleScene(options) {
   const zoomSafe = Math.max(0.5, Math.min(3.5, zoom));
   const camY = (-35.55555555555556 * 0.02) / zoomSafe;
   const camZ = VIEW_DISTANCE / zoomSafe;
+
+  const motionMq =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+  let preferReduced =
+    typeof options.reducedMotion === 'boolean'
+      ? options.reducedMotion
+      : Boolean(motionMq?.matches);
 
   const scene = new THREE.Scene();
   scene.background = bg.clone();
@@ -124,19 +138,29 @@ export async function createCapsuleScene(options) {
   const planeHit = new THREE.Vector3();
   const forward = new THREE.Vector3(1, 0, 0);
   const corner = new THREE.Vector3();
+  const keyboardTarget = new THREE.Vector3();
 
   const glassRegistry = createGlassRegistry();
   let physics = null;
   let post = null;
   let ready = false;
   let visible = false;
+  let pageVisible = typeof document === 'undefined' ? true : document.visibilityState !== 'hidden';
   let animating = false;
   let raf = 0;
   let lastT = 0;
   let disposed = false;
+  let selectedIndex = 0;
+  let keyboardHolding = false;
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let reducedIdleTimer = 0;
 
   function isStopped() {
     return disposed || Boolean(signal?.aborted);
+  }
+
+  function canAnimate() {
+    return visible && pageVisible && ready && !isStopped();
   }
 
   function bounds() {
@@ -193,20 +217,34 @@ export async function createCapsuleScene(options) {
     physics?.setBounds(bounds());
   }
 
+  function stopLoop() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    animating = false;
+    lastT = 0;
+  }
+
+  function scheduleReducedIdleStop() {
+    if (!preferReduced) return;
+    if (reducedIdleTimer) clearTimeout(reducedIdleTimer);
+    reducedIdleTimer = setTimeout(() => {
+      reducedIdleTimer = 0;
+      if (!physics?.holding() && preferReduced) stopLoop();
+    }, 480);
+  }
+
   function renderFrame() {
-    if (isStopped()) {
-      animating = false;
-      raf = 0;
+    if (isStopped() || !pageVisible) {
+      stopLoop();
       return;
     }
     const t = performance.now();
     const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
     lastT = t;
 
-    physics?.step(dt);
+    const physicsActive = physics?.step(dt) ?? false;
     if (isStopped()) {
-      animating = false;
-      raf = 0;
+      stopLoop();
       return;
     }
     updateContacts();
@@ -218,8 +256,11 @@ export async function createCapsuleScene(options) {
       renderer.render(scene, camera);
     }
 
-    if (visible && ready && !isStopped()) {
+    const keepGoing =
+      canAnimate() && (!preferReduced || physicsActive || Boolean(physics?.holding()));
+    if (keepGoing) {
       raf = requestAnimationFrame(renderFrame);
+      if (preferReduced && !physics?.holding()) scheduleReducedIdleStop();
     } else {
       animating = false;
       raf = 0;
@@ -227,12 +268,13 @@ export async function createCapsuleScene(options) {
   }
 
   function kickRender() {
-    if (!ready || !visible || isStopped()) return;
+    if (!canAnimate()) return;
     if (!animating) {
       animating = true;
       lastT = 0;
       raf = requestAnimationFrame(renderFrame);
     }
+    if (preferReduced) scheduleReducedIdleStop();
   }
 
   function setPointer(ev) {
@@ -251,6 +293,63 @@ export async function createCapsuleScene(options) {
     return p.userData.capsule ?? null;
   }
 
+  function clampSelected() {
+    if (!pucks.length) {
+      selectedIndex = 0;
+      return;
+    }
+    selectedIndex = ((selectedIndex % pucks.length) + pucks.length) % pucks.length;
+  }
+
+  function announceSelection() {
+    const block = blocks[selectedIndex];
+    const label = block?.title || block?.id || `Capsule ${selectedIndex + 1}`;
+    canvas.setAttribute(
+      'aria-label',
+      keyboardHolding
+        ? `Moving ${label}. Arrow keys nudge, Space or Escape to release.`
+        : `Interactive capsules. Selected ${label}. Space to grab, brackets to change selection, arrows to move while held.`,
+    );
+  }
+
+  function grabSelected() {
+    if (!physics || !pucks.length) return;
+    clampSelected();
+    const puck = pucks[selectedIndex];
+    if (!puck) return;
+    if (physics.holding()) physics.release();
+    keyboardTarget.copy(puck.position);
+    tablePlane.constant = -puck.position.z;
+    physics.grab(puck, puck.position);
+    keyboardHolding = true;
+    canvas.classList.add('dragging');
+    announceSelection();
+    kickRender();
+  }
+
+  function releaseKeyboardGrab() {
+    if (!physics?.holding() && !keyboardHolding) return;
+    physics?.release();
+    tablePlane.constant = 0;
+    keyboardHolding = false;
+    canvas.classList.remove('dragging');
+    announceSelection();
+    kickRender();
+  }
+
+  function nudgeSelected(dx, dy) {
+    if (!physics || !pucks.length) return;
+    if (!physics.holding()) grabSelected();
+    if (!physics.holding()) return;
+    keyboardTarget.x += dx;
+    keyboardTarget.y += dy;
+    const b = bounds();
+    keyboardTarget.x = Math.min(b.maxX, Math.max(b.minX, keyboardTarget.x));
+    keyboardTarget.y = Math.min(b.maxY, Math.max(b.minY, keyboardTarget.y));
+    physics.drag(keyboardTarget);
+    kickRender();
+  }
+
   function onDown(ev) {
     if (!interactive || !physics || ev.button !== 0) return;
     const puck = pick(ev);
@@ -260,10 +359,14 @@ export async function createCapsuleScene(options) {
     const hits = raycaster.intersectObject(puck, true);
     if (!hits[0]) return;
     ev.preventDefault();
+    keyboardHolding = false;
+    const idx = pucks.indexOf(puck);
+    if (idx >= 0) selectedIndex = idx;
     canvas.setPointerCapture(ev.pointerId);
     tablePlane.constant = -hits[0].point.z;
     physics.grab(puck, hits[0].point);
     canvas.classList.add('dragging');
+    announceSelection();
     kickRender();
   }
 
@@ -272,7 +375,10 @@ export async function createCapsuleScene(options) {
     if (physics.holding()) {
       setPointer(ev);
       raycaster.setFromCamera(pointer, camera);
-      if (raycaster.ray.intersectPlane(tablePlane, planeHit)) physics.drag(planeHit);
+      if (raycaster.ray.intersectPlane(tablePlane, planeHit)) {
+        physics.drag(planeHit);
+        if (keyboardHolding) keyboardTarget.copy(planeHit);
+      }
       kickRender();
       return;
     }
@@ -283,17 +389,112 @@ export async function createCapsuleScene(options) {
     if (!interactive || !physics?.holding()) return;
     physics.release();
     tablePlane.constant = 0;
+    keyboardHolding = false;
     if (canvas.hasPointerCapture(ev.pointerId)) canvas.releasePointerCapture(ev.pointerId);
     canvas.classList.remove('dragging');
+    announceSelection();
+    kickRender();
+  }
+
+  function onKeyDown(ev) {
+    if (!interactive || !physics || !pucks.length) return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+
+    const step = preferReduced
+      ? ev.shiftKey
+        ? REDUCED_KEYBOARD_STEP_FAST
+        : REDUCED_KEYBOARD_STEP
+      : ev.shiftKey
+        ? KEYBOARD_STEP_FAST
+        : KEYBOARD_STEP;
+
+    switch (ev.key) {
+      case 'ArrowLeft':
+        ev.preventDefault();
+        nudgeSelected(-step, 0);
+        break;
+      case 'ArrowRight':
+        ev.preventDefault();
+        nudgeSelected(step, 0);
+        break;
+      case 'ArrowUp':
+        ev.preventDefault();
+        nudgeSelected(0, step);
+        break;
+      case 'ArrowDown':
+        ev.preventDefault();
+        nudgeSelected(0, -step);
+        break;
+      case '[':
+      case 'PageUp':
+        ev.preventDefault();
+        if (physics.holding()) releaseKeyboardGrab();
+        selectedIndex -= 1;
+        clampSelected();
+        announceSelection();
+        break;
+      case ']':
+      case 'PageDown':
+        ev.preventDefault();
+        if (physics.holding()) releaseKeyboardGrab();
+        selectedIndex += 1;
+        clampSelected();
+        announceSelection();
+        break;
+      case ' ':
+      case 'Enter':
+        ev.preventDefault();
+        if (physics.holding()) releaseKeyboardGrab();
+        else grabSelected();
+        break;
+      case 'Escape':
+        if (physics.holding() || keyboardHolding) {
+          ev.preventDefault();
+          releaseKeyboardGrab();
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  function onFocus() {
+    clampSelected();
+    announceSelection();
+  }
+
+  function onVisibilityChange() {
+    if (isStopped()) return;
+    pageVisible = document.visibilityState !== 'hidden';
+    if (pageVisible) kickRender();
+    else stopLoop();
+  }
+
+  function onMotionPreferenceChange() {
+    if (typeof options.reducedMotion === 'boolean') return;
+    preferReduced = Boolean(motionMq?.matches);
+    physics?.setReducedMotion(preferReduced);
     kickRender();
   }
 
   if (interactive) {
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role', 'application');
+    canvas.setAttribute(
+      'aria-keyshortcuts',
+      'ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Escape BracketLeft BracketRight',
+    );
+    announceSelection();
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('focus', onFocus);
   }
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  motionMq?.addEventListener?.('change', onMotionPreferenceChange);
 
   const ro = new ResizeObserver(() => {
     if (isStopped()) return;
@@ -307,6 +508,7 @@ export async function createCapsuleScene(options) {
       if (isStopped()) return;
       visible = (entry?.intersectionRatio ?? 0) > 0;
       if (visible) kickRender();
+      else stopLoop();
     },
     { threshold: [0, 0.001] },
   );
@@ -315,17 +517,26 @@ export async function createCapsuleScene(options) {
   function dispose() {
     if (disposed) return;
     disposed = true;
-    cancelAnimationFrame(raf);
-    raf = 0;
-    animating = false;
+    stopLoop();
+    if (reducedIdleTimer) clearTimeout(reducedIdleTimer);
+    reducedIdleTimer = 0;
     ready = false;
     ro.disconnect();
     io.disconnect();
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    motionMq?.removeEventListener?.('change', onMotionPreferenceChange);
     if (interactive) {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('focus', onFocus);
+      canvas.removeAttribute('role');
+      canvas.removeAttribute('aria-keyshortcuts');
+      canvas.removeAttribute('aria-label');
+      canvas.tabIndex = -1;
+      canvas.classList.remove('dragging');
     }
     const phys = physics;
     physics = null;
@@ -391,7 +602,7 @@ export async function createCapsuleScene(options) {
     );
     // Size camera first, then walls from the visible table (not just spawn cluster).
     resize();
-    physics = await createPhysics(pucks, bounds());
+    physics = await createPhysics(pucks, bounds(), { reducedMotion: preferReduced });
     if (isStopped()) {
       dispose();
       return { resize, kickRender, dispose };
@@ -405,6 +616,7 @@ export async function createCapsuleScene(options) {
       dispose();
       return { resize, kickRender, dispose };
     }
+    announceSelection();
     onReady?.();
     kickRender();
   } catch (err) {

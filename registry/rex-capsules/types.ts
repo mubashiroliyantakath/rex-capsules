@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { DEFAULT_TUNE } from './lib/tune.js'
+import type { DEFAULT_TUNE } from './lib/tune'
 
 export type CapsuleTune = typeof DEFAULT_TUNE
 
@@ -45,8 +45,23 @@ export type CapsulesProps = {
    * @default 1
    */
   zoom?: number
-  /** Enable pointer drag / physics grab. Default true. */
+  /**
+   * Enable pointer + keyboard grab / drag. Default true.
+   * Keyboard: focus the canvas, `[`/`]` cycle capsules, Space/Enter grab or
+   * release, arrow keys nudge while held, Escape releases.
+   */
   interactive?: boolean
+  /**
+   * Soften or freeze non-essential physics motion.
+   * When omitted, follows `prefers-reduced-motion: reduce`.
+   * Pass `true`/`false` to force regardless of the OS setting.
+   */
+  reducedMotion?: boolean
+  /**
+   * Shown instead of the WebGL stage when the scene fails (WebGL unavailable,
+   * init error). Same idea as a site poster fallback — pass an `<img>` or any node.
+   */
+  poster?: ReactNode
   /** Partial override of Rex `ft` tuning. */
   tune?: Partial<CapsuleTune>
   className?: string
